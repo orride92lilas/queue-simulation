@@ -1,18 +1,19 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-def mean_wait(lam, mu=1.0, n=100_000, seed=1):
+def mean_wait(lam, mu=1.0, n=100_000, seed=1, servers=1):
     rng = np.random.default_rng(seed)
     gaps = rng.exponential(1/lam, n)
     services = rng.exponential(1/mu, n)
     arrivals = np.cumsum(gaps)
     waits = np.zeros(n)
-    free_at = 0.0
+    free_at = [0.0] * servers  
 
     for i in range(n):
-        start = max(arrivals[i], free_at)
+        k = free_at.index(min(free_at))
+        start = max(arrivals[i], free_at[k])
         waits[i] = start - arrivals[i]
-        free_at = start + services[i]
+        free_at[k] = start + services[i]
 
     return waits.mean()
 
@@ -25,6 +26,8 @@ plt.scatter(lams, simulated, label="Simulation")
 plt.plot(lams, theory, color="red", linestyle="--", label="Theory")
 plt.xlabel("Arrival rate (customers per minute)")
 plt.ylabel("Mean wait in queue (minutes)")
+two = [mean_wait(lam, mu, servers=2) for lam in lams]
+plt.scatter(lams, two, label="Two bartenders")
 plt.legend()
 plt.savefig("waits.png")
 plt.show()
