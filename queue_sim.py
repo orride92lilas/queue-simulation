@@ -22,7 +22,10 @@ lams = np.linspace(0.1, 0.9, 9)
 simulated = [mean_wait(lam, mu) for lam in lams]
 theory = lams / (mu * (mu - lams))
 
-plt.scatter(lams, simulated, label="Simulation")
+runs = np.array([[mean_wait(lam, mu, seed=s) for s in range(10)]
+                 for lam in lams])
+plt.errorbar(lams, runs.mean(axis=1), yerr=runs.std(axis=1),
+             fmt="o", capsize=3, label="One bartender")
 plt.plot(lams, theory, color="red", linestyle="--", label="Theory")
 plt.xlabel("Arrival rate (customers per minute)")
 plt.ylabel("Mean wait in queue (minutes)")
